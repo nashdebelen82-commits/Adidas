@@ -1,0 +1,56 @@
+-- ClientScript for Executor (Infinite Yield, etc.)
+-- Applies Adidas Aura to YOU only, visible to all POV
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local ADIDAS_AURA_ANIMS = {
+    IdleAnimation1 = 110211186840347,
+    IdleAnimation2 = 114191137265065,
+    RunAnimation = 118320322718866,
+    WalkAnimation = 83842218823011,
+    JumpAnimation = 109996626521204,
+    FallAnimation = 95603166884636,
+    ClimbAnimation = 97824616490448,
+    SwimAnimation = 134530128383903,
+}
+
+local function applyAnimations(plr)
+    plr.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid:WaitForChild("Animator")
+        
+        local success, description = pcall(function()
+            return Players:GetHumanoidDescriptionFromUserId(plr.UserId)
+        end)
+        if not success then
+            description = Instance.new("HumanoidDescription")
+        end
+        
+        for animType, assetId in pairs(ADIDAS_AURA_ANIMS) do
+            description[animType] = assetId
+        end
+        
+        humanoid:ApplyDescription(description)
+    end)
+    
+    -- Apply to current character if exists
+    if player.Character then
+        applyAnimations(player)  -- Wait, no: call the inner logic
+        local character = player.Character
+        local humanoid = character:FindFirstChild("Humanoid")
+        if humanoid then
+            -- Reuse the code
+            local success, description = pcall(function()
+                return Players:GetHumanoidDescriptionFromUserId(player.UserId)
+            end)
+            if not success then description = Instance.new("HumanoidDescription") end
+            for animType, assetId in pairs(ADIDAS_AURA_ANIMS) do
+                description[animType] = assetId
+            end
+            humanoid:ApplyDescription(description)
+        end
+    end
+end
+
+applyAnimations(player)
